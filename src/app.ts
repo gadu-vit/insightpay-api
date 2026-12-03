@@ -5,6 +5,7 @@ import healthRoutes from "./routes/health.routes";
 import gatewayRoutes from "./routes/gateway.routes";
 import customerRoutes from "./routes/customer.routes";
 import productRoutes from "./routes/product.routes";
+import paymentRoutes from "./routes/payment.routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 
@@ -22,6 +23,7 @@ app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/gateway", gatewayRoutes);
 app.use("/api/v1/customers", customerRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 // Tratamento de rotas inexistentes
 app.use((_req, res) => {
