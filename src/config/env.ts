@@ -14,6 +14,7 @@ const envSchema = z.object({
   GATEWAY_BASE_URL: z.string().url(),
 
   GATEWAY_TOKEN: z.string().min(1),
+  DATABASE_URL: z.string().url(),
 });
 
 // Valida as configurações antes de iniciara aplicação

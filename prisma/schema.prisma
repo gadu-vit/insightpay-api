@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Métodos de pagamento previstos pela aplicação
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  BOLETO
+}
+
+// Estados possíveis de um pagamento
+enum PaymentStatus {
+  CREATED
+  PENDING
+  APPROVED
+  DECLINED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+  UNKNOWN
+  FAILED
+}
+
+// Origem da atualização de um pagamento
+enum PaymentUpdateSource {
+  API
+  GATEWAY
+  WEBHOOK
+  SYSTEM
+}
+
+// Clientes
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments            Payment[]
+  savedPaymentMethods SavedPaymentMethod[]
+
+  @@map("customers")
+}
+
+// Produtos digitais
+model Product {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  description  String?
+  priceInCents Int
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  payments Payment[]
+
+  @@map("products")
+}
+
+// Transações financeiras
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  customerId     String        @db.Uuid
+  productId      String        @db.Uuid
+  gatewayId      String?       @unique
+  idempotencyKey String        @unique
+  method         PaymentMethod
+  status         PaymentStatus @default(CREATED)
+  amountInCents  Int
+  currency       String        @default("BRL")
+  pixCode        String?
+  paymentUrl     String?
+  failureReason  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  history       PaymentHistory[]
+  webhookEvents WebhookEvent[]
+
+  savedPaymentMethodId String? @db.Uuid
+
+  savedPaymentMethod SavedPaymentMethod? @relation(fields: [savedPaymentMethodId], references: [id], onDelete: Restrict)
+
+  @@index([savedPaymentMethodId])
+  @@index([customerId])
+  @@index([productId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+// Histórico de alterações dos pagamentos
+model PaymentHistory {
+  id             String              @id @default(uuid()) @db.Uuid
+  paymentId      String              @db.Uuid
+  previousStatus PaymentStatus?
+  newStatus      PaymentStatus
+  source         PaymentUpdateSource
+  description    String?
+  createdAt      DateTime            @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, createdAt])
+  @@map("payment_history")
+}
+
+// Eventos recebidos por webhook
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  eventId     String    @unique
+  paymentId   String?   @db.Uuid
+  eventType   String
+  payload     Json
+  processedAt DateTime?
+  receivedAt  DateTime  @default(now())
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@index([receivedAt])
+  @@map("webhook_events")
+}
+
+model SavedPaymentMethod {
+  id              String   @id @default(uuid()) @db.Uuid
+  customerId      String   @db.Uuid
+  gatewayToken    String   @unique
+  cardholderName  String?
+  brand           String
+  lastFourDigits  String   @db.VarChar(4)
+  expirationMonth Int
+  expirationYear  Int
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  payments Payment[]
+
+  @@index([customerId])
+  @@map("payment_methods")
+}
