@@ -3,6 +3,10 @@ import helmet from "helmet";
 
 import healthRoutes from "./routes/health.routes";
 import gatewayRoutes from "./routes/gateway.routes";
+import customerRoutes from "./routes/customer.routes";
+import productRoutes from "./routes/product.routes";
+
+import { errorMiddleware } from "./middlewares/error.middleware";
 
 const app = express();
 
@@ -16,6 +20,8 @@ app.use(express.json({ limit: "100kb" }));
 // Rotas da aplicação
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/gateway", gatewayRoutes);
+app.use("/api/v1/customers", customerRoutes);
+app.use("/api/v1/products", productRoutes);
 
 // Tratamento de rotas inexistentes
 app.use((_req, res) => {
@@ -26,5 +32,8 @@ app.use((_req, res) => {
     },
   });
 });
+
+// Tratamento global de erros
+app.use(errorMiddleware);
 
 export default app;
