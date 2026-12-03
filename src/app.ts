@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 
 import healthRoutes from "./routes/health.routes";
+import gatewayRoutes from "./routes/gateway.routes";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json({ limit: "100kb" }));
 
 // Rotas da aplicação
 app.use("/api/v1/health", healthRoutes);
+app.use("/api/v1/gateway", gatewayRoutes);
 
 // Tratamento de rotas inexistentes
 app.use((_req, res) => {
