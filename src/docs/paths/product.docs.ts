@@ -177,7 +177,7 @@ export const productPaths = {
 
       operationId: "getProductById",
 
-      parameters: [idParameter("Identificador único do produto.")],
+      parameters: [idParameter("ID de um produto ativo retornado por GET /api/v1/products.")],
 
       responses: {
         "200": jsonResponse(

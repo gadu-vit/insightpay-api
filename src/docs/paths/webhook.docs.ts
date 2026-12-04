@@ -1,9 +1,9 @@
 import { schemaRef, responseRef, jsonResponse } from "../components/helpers";
 
 // Identificadores ilustrativos
-const paymentId = "14092c8f-066b-4031-a671-95625f07d91d";
-const gatewayId = "payments_a8683418f72c6db7";
-const eventId = "1562ab65-d6f7-457f-8b7e-9bc89b5199e6";
+const paymentId = "c2f545d6-3e34-419e-95dc-5994f50b69f7";
+const gatewayId = "payments_demo_pix";
+const eventId = "e6147f3c-4d58-411a-a84a-c1e78b27d5d5";
 
 // Exemplo reutilizável de evento de aprovação
 const approvedExample = {
@@ -23,7 +23,7 @@ const approvedExample = {
 // Exemplo de evento de recusa
 const declinedExample = {
   ...approvedExample,
-  eventId: "27e169f7-7950-44ec-b652-5912899b61c8",
+  eventId: "5189de09-135e-4e1a-9e7d-40eb8679d69b",
   event: "payment.declined",
 
   data: {
@@ -35,7 +35,7 @@ const declinedExample = {
 // Exemplo de evento de cancelamento
 const cancelledExample = {
   ...approvedExample,
-  eventId: "ef715143-b9a0-43ed-b7fa-faede6bf7f82",
+  eventId: "7bd47241-6f5d-44da-97ad-0c3748be8061",
   event: "payment.cancelled",
 
   data: {
@@ -47,7 +47,7 @@ const cancelledExample = {
 // Exemplo de evento de expiração
 const expiredExample = {
   ...approvedExample,
-  eventId: "eac19745-7ede-41a1-a981-aefa995c5ecf",
+  eventId: "de1502cc-57ad-49e1-9a32-956c0bb30973",
   event: "payment.expired",
 
   data: {
@@ -59,7 +59,7 @@ const expiredExample = {
 // Exemplo de evento de estorno
 const refundedExample = {
   ...approvedExample,
-  eventId: "ba4fcd15-ff86-4561-8d5c-834c53fc7532",
+  eventId: "e46e537b-6323-4f7e-ae11-c96fad80c16d",
   event: "payment.refunded",
 
   data: {
@@ -88,7 +88,7 @@ export const webhookPaths = {
         "para simular notificações de pagamento. " +
         "Não representa um webhook nativo do gateway Juntos Se Faz. " +
         "Para simular um evento válido, utilize o comando " +
-        "npm run webhook:simulate -- <paymentId> <action>.",
+        "npm run webhook:simulate -- <paymentId> <action>. Use o ID interno retornado na criação do pagamento. Para envio manual, substitua gatewayId pelo gatewayId real, amount pelo amountInCents do pagamento, gere um eventId inédito e timestamp atual e assine exatamente o JSON enviado. Não compartilhe o WEBHOOK_SECRET.",
 
       operationId: "receivePaymentWebhook",
 

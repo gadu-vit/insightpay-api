@@ -137,14 +137,14 @@ export const schemas = {
         type: "string",
         minLength: 3,
         maxLength: 120,
-        example: "Mariana Silva",
+        example: "Lucas Almeida",
       },
 
       email: {
         type: "string",
         format: "email",
         maxLength: 254,
-        example: "mariana@example.com",
+        example: "lucas.almeida@example.com",
       },
     },
   },
@@ -157,18 +157,18 @@ export const schemas = {
       id: {
         type: "string",
         format: "uuid",
-        example: "6ae69a02-e189-446f-8c48-ad938409a210",
+        example: "c68b9560-be6b-4d02-8c54-10914ce5d8cc",
       },
 
       name: {
         type: "string",
-        example: "Mariana Silva",
+        example: "Lucas Almeida",
       },
 
       email: {
         type: "string",
         format: "email",
-        example: "mariana@example.com",
+        example: "lucas.almeida@example.com",
       },
 
       createdAt: {
@@ -239,7 +239,7 @@ export const schemas = {
       customerId: {
         type: "string",
         format: "uuid",
-        example: "6ae69a02-e189-446f-8c48-ad938409a210",
+        example: "c68b9560-be6b-4d02-8c54-10914ce5d8cc",
       },
 
       productId: {
@@ -284,7 +284,7 @@ export const schemas = {
       gatewayId: {
         type: "string",
         nullable: true,
-        example: "payments_a8683418f72c6db7",
+        example: "payments_demo_pix",
       },
 
       idempotencyKey: {
@@ -457,7 +457,7 @@ export const schemas = {
         type: "string",
         minLength: 3,
         maxLength: 120,
-        example: "Mariana Silva",
+        example: "Lucas Almeida",
       },
 
       brand: {
@@ -507,7 +507,7 @@ export const schemas = {
       cardholderName: {
         type: "string",
         nullable: true,
-        example: "Mariana Silva",
+        example: "Lucas Almeida",
       },
 
       brand: {
@@ -673,7 +673,7 @@ export const schemas = {
 
               name: {
                 type: "string",
-                example: "Mariana Silva",
+                example: "Lucas Almeida",
               },
             },
           },

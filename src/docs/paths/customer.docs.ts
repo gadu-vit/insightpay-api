@@ -9,9 +9,9 @@ import {
 
 // Exemplo reutilizável de cliente cadastrado
 const customerExample = {
-  id: "6ae69a02-e189-446f-8c48-ad938409a210",
-  name: "Mariana Silva",
-  email: "mariana@example.com",
+  id: "c68b9560-be6b-4d02-8c54-10914ce5d8cc",
+  name: "Lucas Almeida",
+  email: "lucas.almeida@example.com",
   createdAt: "2026-12-03T18:00:00.000Z",
   updatedAt: "2026-12-03T18:00:00.000Z",
 };
@@ -27,7 +27,7 @@ export const customerPaths = {
 
       description:
         "Registra um novo cliente. O endereço de e-mail " +
-        "deve ser válido e único no sistema.",
+        "deve ser válido e único no sistema. Use um e-mail novo a cada cadastro e copie o campo id da resposta 201.",
 
       operationId: "createCustomer",
 
@@ -39,8 +39,8 @@ export const customerPaths = {
             schema: schemaRef("CreateCustomer"),
 
             example: {
-              name: "João Silva",
-              email: "joao@example.com",
+              name: "Lucas Almeida",
+              email: "lucas.almeida@example.com",
             },
           },
         },
@@ -53,8 +53,8 @@ export const customerPaths = {
             schemaRef("Customer"),
             {
               ...customerExample,
-              name: "João Silva",
-              email: "joao@example.com",
+              name: "Lucas Almeida",
+              email: "lucas.almeida@example.com",
             },
           ),
 
@@ -65,7 +65,7 @@ export const customerPaths = {
               schema: {
                 type: "string",
                 example:
-                  "/api/v1/customers/6ae69a02-e189-446f-8c48-ad938409a210",
+                  "/api/v1/customers/c68b9560-be6b-4d02-8c54-10914ce5d8cc",
               },
             },
           },
@@ -136,7 +136,7 @@ export const customerPaths = {
 
       operationId: "getCustomerById",
 
-      parameters: [idParameter("Identificador único do cliente.")],
+      parameters: [idParameter("ID retornado por POST /api/v1/customers.")],
 
       responses: {
         "200": jsonResponse(

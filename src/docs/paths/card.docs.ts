@@ -6,14 +6,14 @@ import {
 } from "../components/helpers";
 
 // Identificadores ilustrativos
-const customerId = "6ae69a02-e189-446f-8c48-ad938409a210";
-const cardId = "5b396e91-12b3-4437-9390-e2cff2c008ad";
+const customerId = "c68b9560-be6b-4d02-8c54-10914ce5d8cc";
+const cardId = "38f86f5e-a0ff-4b02-9af2-0b5db0188240";
 
 // Exemplo de cartão cadastrado
 const cardExample = {
   id: cardId,
   customerId,
-  cardholderName: "Mariana Silva",
+  cardholderName: "Lucas Almeida",
   brand: "visa",
   lastFourDigits: "4242",
   expirationMonth: 12,
@@ -38,7 +38,7 @@ export const cardPaths = {
         "A aplicação não recebe nem armazena o número completo " +
         "do cartão ou seu código de segurança (CVV). " +
         "A referência interna do gateway não é exposta na resposta. " +
-        "Esta operação não realiza tokenização bancária real.",
+        "Esta operação não realiza tokenização bancária real. Substitua customerId pelo id retornado no cadastro do cliente e copie o id do cartão da resposta 201.",
 
       operationId: "createCard",
 
@@ -51,7 +51,7 @@ export const cardPaths = {
 
             example: {
               customerId,
-              cardholderName: "Mariana Silva",
+              cardholderName: "Lucas Almeida",
               brand: "visa",
               lastFourDigits: "4242",
               expirationMonth: 12,
@@ -132,7 +132,7 @@ export const cardPaths = {
 
       operationId: "listCustomerCards",
 
-      parameters: [idParameter("Identificador único do cliente.")],
+      parameters: [idParameter("ID retornado por POST /api/v1/customers.")],
 
       responses: {
         "200": jsonResponse(
@@ -179,7 +179,7 @@ export const cardPaths = {
 
       operationId: "deactivateCard",
 
-      parameters: [idParameter("Identificador interno do cartão.")],
+      parameters: [idParameter("ID retornado por POST /api/v1/cards.")],
 
       responses: {
         "200": jsonResponse(

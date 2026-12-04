@@ -8,23 +8,23 @@ import {
 } from "../components/helpers";
 
 // Identificadores ilustrativos utilizados na documentação
-const customerId = "6ae69a02-e189-446f-8c48-ad938409a210";
+const customerId = "c68b9560-be6b-4d02-8c54-10914ce5d8cc";
 const productId = "10000000-0000-4000-8000-000000000001";
-const paymentId = "14092c8f-066b-4031-a671-95625f07d91d";
-const cardId = "5b396e91-12b3-4437-9390-e2cff2c008ad";
+const paymentId = "c2f545d6-3e34-419e-95dc-5994f50b69f7";
+const cardId = "38f86f5e-a0ff-4b02-9af2-0b5db0188240";
 
 // Exemplo reutilizável de pagamento PIX
 const paymentExample = {
   id: paymentId,
   customerId,
   productId,
-  gatewayId: "payments_a8683418f72c6db7",
+  gatewayId: "payments_demo_pix",
   idempotencyKey: "swagger-pix-001",
   method: "PIX",
   status: "PENDING",
   amountInCents: 9990,
   currency: "BRL",
-  pixCode: "SIMULATED_PIX_NOT_PAYABLE_payments_a8683418f72c6db7",
+  pixCode: "SIMULATED_PIX_NOT_PAYABLE_payments_demo_pix",
   paymentUrl: null,
   failureReason: null,
   savedPaymentMethodId: null,
@@ -35,8 +35,8 @@ const paymentExample = {
 // Exemplo de pagamento via boleto
 const boletoExample = {
   ...paymentExample,
-  id: "66f4b196-130c-48d2-baf0-352f89337ba5",
-  gatewayId: "payments_6d29f5d4227e7654",
+  id: "77443c38-8575-49a0-a46b-1cc176455f6d",
+  gatewayId: "payments_demo_boleto",
   idempotencyKey: "swagger-boleto-001",
   method: "BOLETO",
   pixCode: null,
@@ -45,8 +45,8 @@ const boletoExample = {
 // Exemplo de pagamento via cartão de crédito
 const creditCardExample = {
   ...paymentExample,
-  id: "abbbfc8a-60a7-4f06-b6c6-7b02919f3b0e",
-  gatewayId: "payments_db170dffe6497020",
+  id: "ab3bdb31-6a87-4178-a096-ee3adb0e33fc",
+  gatewayId: "payments_demo_card",
   idempotencyKey: "swagger-card-001",
   method: "CREDIT_CARD",
   pixCode: null,
@@ -84,7 +84,7 @@ export const paymentPaths = {
         "A integração utiliza o ambiente simulado do gateway " +
         "Juntos Se Faz, sem movimentação financeira real. " +
         "Os identificadores dos exemplos devem ser substituídos " +
-        "pelos identificadores existentes no banco de dados.",
+        "pelos IDs retornados no cadastro do cliente, na consulta de produtos e, para cartão, no cadastro do cartão. Copie payment.id da resposta para consultas posteriores.",
 
       operationId: "createPayment",
 
@@ -107,7 +107,7 @@ export const paymentPaths = {
             maxLength: 128,
           },
 
-          example: "swagger-compra-001",
+          example: "SUBSTITUIR_POR_CHAVE_UNICA",
         },
       ],
 
@@ -147,7 +147,7 @@ export const paymentPaths = {
                   customerId,
                   productId,
                   method: "CREDIT_CARD",
-                  savedPaymentMethodId: cardId,
+                  savedPaymentMethodId: "INSERIR_ID_DO_CARTAO",
                 },
               },
             },
@@ -499,7 +499,7 @@ export const paymentPaths = {
           in: "query",
           required: false,
 
-          description: "Identificador do cliente.",
+          description: "ID retornado por POST /api/v1/customers.",
 
           schema: {
             type: "string",
@@ -637,7 +637,7 @@ export const paymentPaths = {
 
                 customer: {
                   id: customerId,
-                  name: "Mariana Silva",
+                  name: "Lucas Almeida",
                 },
 
                 product: {
@@ -680,7 +680,7 @@ export const paymentPaths = {
 
       operationId: "getPaymentById",
 
-      parameters: [idParameter("Identificador interno do pagamento.")],
+      parameters: [idParameter("ID interno payment.id retornado por POST /api/v1/payments.")],
 
       responses: {
         "200": jsonResponse(
@@ -723,7 +723,7 @@ export const paymentPaths = {
 
       operationId: "getPaymentHistory",
 
-      parameters: [idParameter("Identificador interno do pagamento.")],
+      parameters: [idParameter("ID interno payment.id retornado por POST /api/v1/payments.")],
 
       responses: {
         "200": jsonResponse(
@@ -736,7 +736,7 @@ export const paymentPaths = {
 
             history: [
               {
-                id: "1562ab65-d6f7-457f-8b7e-9bc89b5199e6",
+                id: "e6147f3c-4d58-411a-a84a-c1e78b27d5d5",
                 paymentId,
                 previousStatus: null,
                 newStatus: "CREATED",
@@ -746,7 +746,7 @@ export const paymentPaths = {
               },
 
               {
-                id: "27e169f7-7950-44ec-b652-5912899b61c8",
+                id: "5189de09-135e-4e1a-9e7d-40eb8679d69b",
                 paymentId,
                 previousStatus: "CREATED",
                 newStatus: "PENDING",
@@ -756,7 +756,7 @@ export const paymentPaths = {
               },
 
               {
-                id: "ef715143-b9a0-43ed-b7fa-faede6bf7f82",
+                id: "7bd47241-6f5d-44da-97ad-0c3748be8061",
                 paymentId,
                 previousStatus: "PENDING",
                 newStatus: "APPROVED",
@@ -766,7 +766,7 @@ export const paymentPaths = {
               },
 
               {
-                id: "eac19745-7ede-41a1-a981-aefa995c5ecf",
+                id: "de1502cc-57ad-49e1-9a32-956c0bb30973",
                 paymentId,
                 previousStatus: "APPROVED",
                 newStatus: "REFUNDED",

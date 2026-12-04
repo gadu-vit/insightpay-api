@@ -40,6 +40,15 @@ export const openApiDocument = {
       "Os valores monetários da InsightPay API são expressos " +
       "em centavos de real (BRL). Por exemplo, 9990 representa " +
       "R$ 99,90.\n\n" +
+      "## Roteiro de teste com dados novos\n\n" +
+      "1. Em Customers, execute POST /api/v1/customers com um e-mail ainda não cadastrado. Copie o id da resposta.\n" +
+      "2. Em Products, execute GET /api/v1/products e copie o id de um produto ativo. O seed disponibiliza o produto 10000000-0000-4000-8000-000000000001.\n" +
+      "3. Para cartão, execute POST /api/v1/cards com o id do cliente e copie o id do cartão retornado.\n" +
+      "4. Em Payments, selecione PIX, boleto ou cartão, substitua os IDs indicados e informe uma Idempotency-Key inédita para cada nova compra.\n" +
+      "5. Copie payment.id da resposta e consulte GET /api/v1/payments/{id}.\n" +
+      "6. No terminal, execute `npm run webhook:simulate -- <paymentId> approve`, substituindo <paymentId> pelo ID interno.\n" +
+      "7. Consulte GET /api/v1/payments/{id}/history. Para testar idempotência, repita a compra com a mesma chave e o mesmo corpo.\n\n" +
+      "**Os exemplos de resposta são fictícios.** Os IDs de clientes, cartões, pagamentos e eventos não são registros pré-cadastrados. O Swagger não copia IDs automaticamente entre requisições.\n\n" +
       "## Ambiente de demonstração\n\n" +
       "A aplicação foi desenvolvida para fins de avaliação técnica. " +
       "Os endpoints de gerenciamento não possuem autenticação " +
