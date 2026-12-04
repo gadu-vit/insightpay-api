@@ -2,7 +2,12 @@ import {
   PaymentMethod,
   PaymentStatus,
   PaymentUpdateSource,
+  Prisma,
 } from "@prisma/client";
+
+import { validateTransition } from "../domain/payment-state";
+
+import { AppError } from "../errors/app.error";
 
 import { prisma } from "../config/database";
 
@@ -70,26 +75,45 @@ export class PaymentRepository {
     previousStatus: PaymentStatus,
     data: UpdatePaymentData,
   ) {
-    return prisma.payment.update({
-      where: {
-        id,
-        status: previousStatus,
-      },
-      data: {
-        status: data.status,
-        gatewayId: data.gatewayId,
-        pixCode: data.pixCode,
-        paymentUrl: data.paymentUrl,
-        failureReason: data.failureReason,
+    // Valida a transição antes de atualizar o banco
+    validateTransition(previousStatus, data.status);
 
-        history: {
-          create: {
-            previousStatus,
-            newStatus: data.status,
-            source: data.source,
+    try {
+      return await prisma.payment.update({
+        where: {
+          id,
+          status: previousStatus,
+        },
+
+        data: {
+          status: data.status,
+          gatewayId: data.gatewayId,
+          pixCode: data.pixCode,
+          paymentUrl: data.paymentUrl,
+          failureReason: data.failureReason,
+
+          history: {
+            create: {
+              previousStatus,
+              newStatus: data.status,
+              source: data.source,
+            },
           },
         },
-      },
-    });
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        throw new AppError(
+          "O pagamento não existe ou seu status foi alterado por outra operação.",
+          409,
+          "PAYMENT_STATUS_CONFLICT",
+        );
+      }
+
+      throw error;
+    }
   }
 }
