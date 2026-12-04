@@ -6,6 +6,7 @@ import {
   createPaymentSchema,
   paymentIdSchema,
   idempotencyKeySchema,
+  listPaymentsSchema,
 } from "../schemas/payment.schema";
 
 export class PaymentController {
@@ -39,6 +40,34 @@ export class PaymentController {
       const payment = await this.paymentService.findById(id);
 
       return res.status(200).json(payment);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // Lista pagamentos com os filtros informados
+  async findAll(req: Request, res: Response, next: NextFunction) {
+    try {
+      // Valida os parâmetros da consulta
+      const params = listPaymentsSchema.parse(req.query);
+
+      const result = await this.paymentService.findAll(params);
+
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // Consulta o histórico de um pagamento
+  async findHistory(req: Request, res: Response, next: NextFunction) {
+    try {
+      // Valida o identificador recebido
+      const { id } = paymentIdSchema.parse(req.params);
+
+      const result = await this.paymentService.findHistory(id);
+
+      return res.status(200).json(result);
     } catch (error) {
       next(error);
     }

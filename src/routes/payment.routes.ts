@@ -43,4 +43,14 @@ router.get("/:id", (req, res, next) => {
   return paymentController.findById(req, res, next);
 });
 
+// Lista pagamentos com filtros e paginação
+router.get("/", (req, res, next) => {
+  return paymentController.findAll(req, res, next);
+});
+
+// Consulta o histórico de um pagamento
+router.get("/:id/history", (req, res, next) => {
+  return paymentController.findHistory(req, res, next);
+});
+
 export default router;

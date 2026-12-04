@@ -13,7 +13,10 @@ import { ProductRepository } from "../repositories/product.repository";
 import { CardRepository } from "../repositories/card.repository";
 
 import { PaymentGateway } from "../integrations/payment-gateway.interface";
-import { CreatePaymentInput } from "../schemas/payment.schema";
+import {
+  CreatePaymentInput,
+  ListPaymentsInput,
+} from "../schemas/payment.schema";
 import { AppError } from "../errors/app.error";
 
 export class PaymentService {
@@ -303,5 +306,37 @@ export class PaymentService {
     }
 
     return payment;
+  }
+
+  // Lista pagamentos com informações de paginação
+  async findAll(params: ListPaymentsInput) {
+    const { payments, total } = await this.paymentRepository.findAll(params);
+
+    return {
+      data: payments,
+
+      pagination: {
+        page: params.page,
+        limit: params.limit,
+        total,
+
+        totalPages: Math.ceil(total / params.limit),
+      },
+    };
+  }
+
+  // Consulta o histórico de um pagamento
+  async findHistory(id: string) {
+    // Verifica se o pagamento existe
+    const payment = await this.findById(id);
+
+    // Recupera o histórico de alterações
+    const history = await this.paymentRepository.findHistory(id);
+
+    return {
+      paymentId: payment.id,
+      currentStatus: payment.status,
+      history,
+    };
   }
 }

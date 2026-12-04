@@ -11,6 +11,8 @@ import { AppError } from "../errors/app.error";
 
 import { prisma } from "../config/database";
 
+import { ListPaymentsInput } from "../schemas/payment.schema";
+
 // Dados necessários para registrar um pagamento
 interface CreatePaymentData {
   customerId: string;
@@ -115,5 +117,86 @@ export class PaymentRepository {
 
       throw error;
     }
+  }
+
+  // Lista pagamentos com filtros, ordenação e paginação
+  async findAll(params: ListPaymentsInput) {
+    const {
+      page,
+      limit,
+      customerId,
+      productId,
+      method,
+      status,
+      startDate,
+      endDate,
+      sortBy,
+      order,
+    } = params;
+
+    // Define os filtros da consulta
+    const where: Prisma.PaymentWhereInput = {
+      customerId,
+      productId,
+      method,
+      status,
+    };
+
+    // Aplica o filtro de período quando informado
+    if (startDate || endDate) {
+      where.createdAt = {
+        gte: startDate ? new Date(startDate) : undefined,
+
+        lte: endDate ? new Date(endDate) : undefined,
+      };
+    }
+
+    // Consulta os pagamentos e a quantidade total de registros
+    const [payments, total] = await prisma.$transaction([
+      prisma.payment.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: [{ [sortBy]: order }, { id: "asc" }],
+
+        // Inclui informações resumidas do cliente e produto
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+
+          product: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      }),
+
+      prisma.payment.count({
+        where,
+      }),
+    ]);
+
+    return {
+      payments,
+      total,
+    };
+  }
+
+  // Consulta o histórico de alterações de um pagamento
+  async findHistory(paymentId: string) {
+    return prisma.paymentHistory.findMany({
+      where: {
+        paymentId,
+      },
+
+      // Organiza as alterações em ordem cronológica
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
   }
 }
