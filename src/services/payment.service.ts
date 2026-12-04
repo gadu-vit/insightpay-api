@@ -10,6 +10,7 @@ import {
 import { PaymentRepository } from "../repositories/payment.repository";
 import { CustomerRepository } from "../repositories/customer.repository";
 import { ProductRepository } from "../repositories/product.repository";
+import { CardRepository } from "../repositories/card.repository";
 
 import { PaymentGateway } from "../integrations/payment-gateway.interface";
 import { CreatePaymentInput } from "../schemas/payment.schema";
@@ -20,6 +21,7 @@ export class PaymentService {
     private readonly paymentRepository: PaymentRepository,
     private readonly customerRepository: CustomerRepository,
     private readonly productRepository: ProductRepository,
+    private readonly cardRepository: CardRepository,
     private readonly gateway: PaymentGateway,
   ) {}
 
@@ -28,7 +30,8 @@ export class PaymentService {
     if (
       payment.customerId !== data.customerId ||
       payment.productId !== data.productId ||
-      payment.method !== data.method
+      payment.method !== data.method ||
+      payment.savedPaymentMethodId !== (data.savedPaymentMethodId ?? null)
     ) {
       throw new AppError(
         "Esta chave já foi utilizada em outra compra.",
@@ -43,9 +46,41 @@ export class PaymentService {
     };
   }
 
+  private async validateCard(cardId: string, customerId: string) {
+    const card = await this.cardRepository.findById(cardId);
+
+    // Verifica se o cartão existe e pertence ao cliente
+    if (!card || card.customerId !== customerId) {
+      throw new AppError(
+        "Cartão não encontrado para este cliente.",
+        404,
+        "CARD_NOT_FOUND",
+      );
+    }
+
+    // Verifica se o cartão está ativo
+    if (!card.active) {
+      throw new AppError("O cartão está desativado.", 422, "CARD_INACTIVE");
+    }
+
+    // Verifica a validade do cartão
+    const now = new Date();
+
+    const expired =
+      card.expirationYear < now.getFullYear() ||
+      (card.expirationYear === now.getFullYear() &&
+        card.expirationMonth < now.getMonth() + 1);
+
+    if (expired) {
+      throw new AppError("O cartão está vencido.", 422, "CARD_EXPIRED");
+    }
+
+    return card;
+  }
+
   // Cria um pagamento
   async create(data: CreatePaymentInput, idempotencyKey: string) {
-    // 1. Verifica se o pagamento já existe
+    // Verifica se o pagamento já existe
     const existingPayment =
       await this.paymentRepository.findByIdempotencyKey(idempotencyKey);
 
@@ -53,23 +88,14 @@ export class PaymentService {
       return this.reusePayment(existingPayment, data);
     }
 
-    // 2. Verifica o método de pagamento
-    if (data.method !== "PIX") {
-      throw new AppError(
-        "Método de pagamento ainda indisponível.",
-        422,
-        "PAYMENT_METHOD_UNAVAILABLE",
-      );
-    }
-
-    // 3. Verifica se o cliente existe
+    // Verifica se o cliente existe
     const customer = await this.customerRepository.findById(data.customerId);
 
     if (!customer) {
       throw new AppError("Cliente não encontrado.", 404, "CUSTOMER_NOT_FOUND");
     }
 
-    // 4. Verifica se o produto existe e está ativo
+    // Verifica se o produto existe e está ativo
     const product = await this.productRepository.findById(data.productId);
 
     if (!product) {
@@ -80,6 +106,7 @@ export class PaymentService {
       );
     }
 
+    // Valida o preço do produto
     if (product.priceInCents <= 0) {
       throw new AppError(
         "O produto possui um preço inválido.",
@@ -88,7 +115,27 @@ export class PaymentService {
       );
     }
 
-    // 5. Registra o pagamento no banco
+    // Valida o cartão, quando necessário
+    let cardToken: string | undefined;
+
+    if (data.method === "CREDIT_CARD") {
+      if (!data.savedPaymentMethodId) {
+        throw new AppError(
+          "Selecione um cartão para realizar o pagamento.",
+          400,
+          "CARD_REQUIRED",
+        );
+      }
+
+      const card = await this.validateCard(
+        data.savedPaymentMethodId,
+        customer.id,
+      );
+
+      cardToken = card.gatewayToken;
+    }
+
+    // Registra o pagamento no banco
     let payment: Payment;
 
     try {
@@ -98,9 +145,10 @@ export class PaymentService {
         method: data.method,
         amountInCents: product.priceInCents,
         idempotencyKey,
+        savedPaymentMethodId: data.savedPaymentMethodId,
       });
     } catch (error) {
-      // Proteção contra requisições simultâneas
+      // Proteção contra requisições simultâneas duplicadas
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2002"
@@ -116,14 +164,15 @@ export class PaymentService {
       throw error;
     }
 
-    // 6. Solicita o pagamento ao gateway
+    // Envia o pagamento ao gateway
     let gatewayResponse;
 
     try {
       gatewayResponse = await this.gateway.createPayment({
         amount: payment.amountInCents / 100,
-        method: "pix",
+        method: payment.method.toLowerCase(),
         reference: payment.id,
+        card_token: cardToken,
       });
     } catch (error) {
       const isTimeout =
@@ -136,7 +185,6 @@ export class PaymentService {
       await this.paymentRepository.updateStatus(
         payment.id,
         PaymentStatus.CREATED,
-
         {
           status: PaymentStatus.UNKNOWN,
           source: PaymentUpdateSource.GATEWAY,
@@ -151,7 +199,7 @@ export class PaymentService {
       );
     }
 
-    // 7. Valida a resposta do gateway
+    // Valida a resposta do gateway
     if (
       !gatewayResponse ||
       typeof gatewayResponse.id !== "string" ||
@@ -175,7 +223,7 @@ export class PaymentService {
       );
     }
 
-    // 8. Converte o status externo para o status interno
+    // Converte o status externo para o status interno
     let status: PaymentStatus;
 
     switch (gatewayResponse.status.toLowerCase()) {
@@ -199,8 +247,9 @@ export class PaymentService {
         status = PaymentStatus.UNKNOWN;
     }
 
-    // Valida o código PIX quando o pagamento está pendente
+    // Exige código PIX somente em pagamentos pix pendentes
     if (
+      payment.method === "PIX" &&
       status === PaymentStatus.PENDING &&
       (typeof gatewayResponse.pix_code !== "string" ||
         !gatewayResponse.pix_code.trim())
@@ -208,7 +257,7 @@ export class PaymentService {
       status = PaymentStatus.UNKNOWN;
     }
 
-    // 9. Atualiza o pagamento no banco
+    // Atualiza o pagamento no banco e registra o histórico
     const updatedPayment = await this.paymentRepository.updateStatus(
       payment.id,
       PaymentStatus.CREATED,
@@ -219,6 +268,7 @@ export class PaymentService {
         gatewayId: gatewayResponse.id,
 
         pixCode:
+          payment.method === "PIX" &&
           typeof gatewayResponse.pix_code === "string"
             ? gatewayResponse.pix_code
             : undefined,

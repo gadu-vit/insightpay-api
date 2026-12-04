@@ -3,6 +3,7 @@ import { Router } from "express";
 import { PaymentRepository } from "../repositories/payment.repository";
 import { CustomerRepository } from "../repositories/customer.repository";
 import { ProductRepository } from "../repositories/product.repository";
+import { CardRepository } from "../repositories/card.repository";
 
 import { JuntosSeFazAdapter } from "../integrations/juntos-se-faz/gateway.adapter";
 
@@ -15,6 +16,7 @@ const router = Router();
 const paymentRepository = new PaymentRepository();
 const customerRepository = new CustomerRepository();
 const productRepository = new ProductRepository();
+const cardRepository = new CardRepository();
 
 // Instancia o gateway
 const gateway = new JuntosSeFazAdapter();
@@ -24,6 +26,7 @@ const paymentService = new PaymentService(
   paymentRepository,
   customerRepository,
   productRepository,
+  cardRepository,
   gateway,
 );
 

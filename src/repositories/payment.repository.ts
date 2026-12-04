@@ -13,6 +13,7 @@ interface CreatePaymentData {
   method: PaymentMethod;
   amountInCents: number;
   idempotencyKey: string;
+  savedPaymentMethodId?: string;
 }
 
 interface UpdatePaymentData {
