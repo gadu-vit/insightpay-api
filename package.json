@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "db:seed": "tsx src/database/seed.ts",
     "webhook:simulate": "tsx src/scripts/simulate-webhook.ts",
-    "docs:validate": "tsx src/scripts/validate-openapi.ts"
+    "docs:validate": "tsx src/scripts/validate-openapi.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
   "author": "",
@@ -29,9 +32,13 @@
     "@apidevtools/swagger-parser": "^13.1.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "@types/supertest": "^7.2.1",
     "@types/swagger-ui-express": "^4.1.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "prisma": "^6.19.3",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
