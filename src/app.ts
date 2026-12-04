@@ -11,6 +11,9 @@ import webhookRoutes from "./routes/webhook.routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 
+import swaggerUi from "swagger-ui-express";
+import { openApiDocument } from "./docs/openapi";
+
 const app = express();
 
 // Middlewares de segurança
@@ -30,6 +33,36 @@ app.use("/api/v1/customers", customerRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1", cardRoutes);
+
+// Disponibiliza a especificação OpenAPI em formato JSON
+app.get("/api/docs.json", (_req, res) => {
+  res.status(200).json(openApiDocument);
+});
+
+// Disponibiliza a documentação interativa da API
+app.use(
+  "/api/docs",
+
+  swaggerUi.serve,
+
+  swaggerUi.setup(openApiDocument, {
+    customSiteTitle: "InsightPay API - Documentation",
+
+    swaggerOptions: {
+      // Mantém os endpoints inicialmente recolhidos
+      docExpansion: "none",
+
+      // Permite pesquisar endpoints
+      filter: true,
+
+      // Exibe o tempo de execução das requisições
+      displayRequestDuration: true,
+
+      // Habilita a edição dos parâmetros automaticamente
+      tryItOutEnabled: false,
+    },
+  }),
+);
 
 // Tratamento de rotas inexistentes
 app.use((_req, res) => {
