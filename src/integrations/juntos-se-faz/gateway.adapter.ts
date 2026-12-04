@@ -7,6 +7,7 @@ import {
   GatewayPaymentResponse,
   GatewayCardInput,
   GatewayCardResponse,
+  GatewayPaymentAction,
 } from "../payment-gateway.interface";
 
 export class JuntosSeFazAdapter implements PaymentGateway {
@@ -51,6 +52,19 @@ export class JuntosSeFazAdapter implements PaymentGateway {
   async getCard(id: string): Promise<GatewayCardResponse> {
     const response = await gatewayClient.get(
       `/cards/${encodeURIComponent(id)}`,
+    );
+
+    return response.data;
+  }
+
+  // Solicita uma atualização de status ao gateway
+  async updatePaymentStatus(
+    id: string,
+    action: GatewayPaymentAction,
+  ): Promise<GatewayPaymentResponse> {
+    const response = await gatewayClient.post(
+      `/payments/${encodeURIComponent(id)}/${action}`,
+      {},
     );
 
     return response.data;

@@ -16,6 +16,7 @@ export interface GatewayPaymentResponse {
   id: string;
   status: string;
   pix_code?: string;
+  simulated?: boolean;
 }
 
 // Dados enviados para cadastrar um cartão
@@ -35,6 +36,14 @@ export interface GatewayCardResponse {
   simulated?: boolean;
 }
 
+// Operações de atualização de pagamentos
+export type GatewayPaymentAction =
+  | "approve"
+  | "decline"
+  | "cancel"
+  | "expire"
+  | "refund";
+
 // Operações disponíveis no gateway
 export interface PaymentGateway {
   getStatus(): Promise<GatewayStatus>;
@@ -46,4 +55,9 @@ export interface PaymentGateway {
   createCard(data: GatewayCardInput): Promise<GatewayCardResponse>;
 
   getCard(id: string): Promise<GatewayCardResponse>;
+
+  updatePaymentStatus(
+    id: string,
+    action: GatewayPaymentAction,
+  ): Promise<GatewayPaymentResponse>;
 }

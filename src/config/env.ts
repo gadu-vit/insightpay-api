@@ -15,6 +15,10 @@ const envSchema = z.object({
 
   GATEWAY_TOKEN: z.string().min(1),
   DATABASE_URL: z.string().url(),
+
+  WEBHOOK_SECRET: z
+    .string()
+    .min(32, "O segredo do webhook deve possuir pelo menos 32 caracteres."),
 });
 
 // Valida as configurações antes de iniciara aplicação

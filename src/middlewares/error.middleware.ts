@@ -74,6 +74,38 @@ export function errorMiddleware(
     return;
   }
 
+  // Trata erros relacionados ao processamento do corpo da requisição
+  if (typeof error === "object" && error !== null) {
+    // Identifica o tipo de erro retornado pelo middleware do Express
+    const httpError = error as {
+      type?: string;
+    };
+
+    // Verifica se o corpo da requisição excede o limite de tamanho permitido
+    if (httpError.type === "entity.too.large") {
+      res.status(413).json({
+        error: {
+          code: "PAYLOAD_TOO_LARGE",
+          message: "O corpo da requisição excede o limite permitido.",
+        },
+      });
+
+      return;
+    }
+
+    // Verifica se a codificação ou compressão do corpo é suportada
+    if (httpError.type === "encoding.unsupported") {
+      res.status(415).json({
+        error: {
+          code: "UNSUPPORTED_ENCODING",
+          message: "Codificação da requisição não suportada.",
+        },
+      });
+
+      return;
+    }
+  }
+
   // Erros inesperados
   console.error("Erro interno:", {
     name: error instanceof Error ? error.name : "UnknownError",

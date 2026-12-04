@@ -7,6 +7,7 @@ import customerRoutes from "./routes/customer.routes";
 import productRoutes from "./routes/product.routes";
 import paymentRoutes from "./routes/payment.routes";
 import cardRoutes from "./routes/card.routes";
+import webhookRoutes from "./routes/webhook.routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 
@@ -15,6 +16,9 @@ const app = express();
 // Middlewares de segurança
 app.use(helmet());
 app.disable("x-powered-by");
+
+// Webhooks precisam do corpo original da requisição
+app.use("/api/v1/webhooks", webhookRoutes);
 
 // Permite receber requisições JSON
 app.use(express.json({ limit: "100kb" }));
